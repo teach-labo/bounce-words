@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#ffd84a">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffd84a'/%3E%3Ccircle cx='29' cy='35' r='20' fill='%23ff8fb8' stroke='%231d2540' stroke-width='3'/%3E%3Cpath d='M16 30a14 14 0 0 1 9-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='34' r='2.6' fill='%231d2540'/%3E%3Ccircle cx='35' cy='34' r='2.6' fill='%231d2540'/%3E%3Cpath d='M25 41q4 4.500 8 0' fill='none' stroke='%231d2540' stroke-width='2.600' stroke-linecap='round'/%3E%3Ccircle cx='47' cy='17' r='8' fill='%237fd3ff' stroke='%231d2540' stroke-width='3'/%3E%3C/svg%3E">
+<script>
+/* apple-touch-icon (PNG 180) tạo từ favicon SVG, để iPhone/iPad "Thêm vào màn hình chính" có icon */
+(function(){try{var l=document.querySelector('link[rel=icon]'),i=new Image();i.onload=function(){var c=document.createElement('canvas');c.width=c.height=180;c.getContext('2d').drawImage(i,0,0,180,180);var a=document.createElement('link');a.rel='apple-touch-icon';a.href=c.toDataURL('image/png');document.head.appendChild(a);};i.src=l.href;}catch(e){}})();
+</script>
 <title>Bong bóng từ vựng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,6 +74,8 @@
     .stat b { display: block; font-size: 24px; line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; }
     .stat.bump { animation: bump .28s ease-out; }
     .stat.hot { background: var(--sun); }
+    .stat.hurt { animation: hurt .42s; }
+    @keyframes hurt { 0% { transform: none; background: #ff9f96; } 20% { transform: translateX(-6px) rotate(-3deg); } 40% { transform: translateX(6px) rotate(3deg); background: #ffb3ab; } 70% { transform: translateX(-3px); } 100% { transform: none; } }
     .stat.low { background: #ffd3cf; animation: tick 1s infinite; }
     @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-3deg); } 100% { transform: scale(1); } }
     @keyframes tick { 50% { transform: scale(1.06); } }
@@ -199,6 +206,8 @@
     .level small { font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.2; }
     .level.on { background: var(--sun); transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
     .level.on small { color: var(--ink); }
+    .levels.times { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .levels.times .level b { font-size: 16px; }
     .lb-tabs { margin-top: 4px; }
     .lb-tabs .level { min-height: 46px; }
 
@@ -258,6 +267,7 @@
         <button id="btnMenu" class="btn btn-icon" aria-label="Menu"></button>
         <button id="btnPause" class="btn" aria-label="Tạm dừng"><span id="pauseIcon"></span><span id="pauseText" class="hide-sm">Tạm dừng</span></button>
         <button id="btnBgmToggle" class="btn" aria-label="Bật hoặc tắt nhạc nền"><span id="bgmIcon"></span><span id="bgmText" class="hide-sm">Nhạc: bật</span></button>
+        <button id="btnSfxToggle" class="btn" aria-label="Bật hoặc tắt hiệu ứng âm thanh"><span id="sfxIcon"></span><span id="sfxText" class="hide-sm">Âm thanh: bật</span></button>
         <button id="btnPlayer" class="btn btn-team" aria-label="Đổi người chơi"><span class="team-dot"></span><span id="playerLabel" class="player-name">Người chơi</span></button>
         <div class="spacer"></div>
         <div class="stat" id="scoreChip"><span class="stat-label">Điểm</span><b id="scoreEl">0</b></div>
@@ -289,15 +299,20 @@
             <span class="pill p1">cat</span><span class="pill p2">sun</span><span class="pill p3">bus</span>
         </div>
         <h1>Bong bóng<br>từ vựng</h1>
-        <p class="lead">Đọc nghĩa tiếng Việt, rồi bấm đúng từ tiếng Anh đang bay. Mỗi lượt chơi 45 giây.</p>
+        <p class="lead">Đọc nghĩa tiếng Việt, rồi bấm đúng từ tiếng Anh đang bay. Chọn chơi 30, 45 hoặc 60 giây. Bấm nhầm bị trừ 1 điểm, càng về cuối càng nhiều bóng!</p>
         <label class="name-field">
             <span>Tên người chơi</span>
             <input id="playerName" type="text" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="Nhập tên của bạn">
         </label>
         <div id="nameHint" class="name-hint hidden" role="alert">Nhập tên để bắt đầu nhé!</div>
+        <div id="timePicker" class="levels times" role="radiogroup" aria-label="Chọn thời gian chơi">
+            <button type="button" class="level" data-secs="30" role="radio"><b>30 giây</b></button>
+            <button type="button" class="level" data-secs="45" role="radio"><b>45 giây</b></button>
+            <button type="button" class="level" data-secs="60" role="radio"><b>1 phút</b></button>
+        </div>
         <div id="levelPicker" class="levels" role="radiogroup" aria-label="Chọn mức độ">
-            <button type="button" class="level" data-level="easy" role="radio"><b>Dễ</b><small>5 từ, bay chậm</small></button>
-            <button type="button" class="level" data-level="medium" role="radio"><b>Trung bình</b><small>7 từ, bay nhanh hơn</small></button>
+            <button type="button" class="level" data-level="easy" role="radio"><b>Dễ</b><small>7 từ, bay chậm, thêm dần lên 10</small></button>
+            <button type="button" class="level" data-level="medium" role="radio"><b>Trung bình</b><small>10 từ, bay nhanh hơn, thêm dần lên 14</small></button>
         </div>
         <div class="stack">
             <button id="btnResume" class="btn btn-sun btn-block hidden">Tiếp tục chơi</button>
@@ -338,10 +353,15 @@
 <div id="leaderboardModal" class="modal-overlay hidden" style="z-index:60">
     <div class="modal-card">
         <h2>Bảng xếp hạng</h2>
-        <p class="lead" style="margin-top:6px">Điểm cao nhất của từng người, theo mức độ</p>
+        <p class="lead" style="margin-top:6px">Điểm cao nhất của từng người, theo mức độ và thời gian</p>
         <div id="lbTabs" class="levels lb-tabs">
             <button type="button" class="level" data-lb="easy"><b>Dễ</b></button>
             <button type="button" class="level" data-lb="medium"><b>Trung bình</b></button>
+        </div>
+        <div id="lbTimeTabs" class="levels times lb-tabs">
+            <button type="button" class="level" data-lbt="30"><b>30 giây</b></button>
+            <button type="button" class="level" data-lbt="45"><b>45 giây</b></button>
+            <button type="button" class="level" data-lbt="60"><b>1 phút</b></button>
         </div>
         <div id="leaderboardList" class="lb-list"></div>
         <div class="stack">
@@ -380,7 +400,93 @@ const WORD_DATASET = [
     { vi: "MẶT TRỜI", en: "sun" },
     { vi: "CON HEO", en: "pig" },
     { vi: "CÁI CỐC", en: "cup" },
-    { vi: "BẢN ĐỒ", en: "map" }
+    { vi: "BẢN ĐỒ", en: "map" },
+    { vi: "CON SƯ TỬ", en: "lion" },
+    { vi: "CON KHỈ", en: "monkey" },
+    { vi: "CON NGỰA", en: "horse" },
+    { vi: "CON BÒ", en: "cow" },
+    { vi: "CON VỊT", en: "duck" },
+    { vi: "CON ẾCH", en: "frog" },
+    { vi: "CON GẤU", en: "bear" },
+    { vi: "CON RẮN", en: "snake" },
+    { vi: "CON CHUỘT", en: "mouse" },
+    { vi: "GẤU TRÚC", en: "panda" },
+    { vi: "HƯƠU CAO CỔ", en: "giraffe" },
+    { vi: "NGỰA VẰN", en: "zebra" },
+    { vi: "CON RÙA", en: "turtle" },
+    { vi: "CON BƯỚM", en: "butterfly" },
+    { vi: "CON NHỆN", en: "spider" },
+    { vi: "CÁ SẤU", en: "crocodile" },
+    { vi: "CON DÊ", en: "goat" },
+    { vi: "CON CỪU", en: "sheep" },
+    { vi: "CON ONG", en: "bee" },
+    { vi: "CON KIẾN", en: "ant" },
+    { vi: "QUẢ TÁO", en: "apple" },
+    { vi: "QUẢ CAM", en: "orange" },
+    { vi: "QUẢ NHO", en: "grape" },
+    { vi: "QUẢ XOÀI", en: "mango" },
+    { vi: "QUẢ CHANH", en: "lemon" },
+    { vi: "QUẢ DÂU TÂY", en: "strawberry" },
+    { vi: "DƯA HẤU", en: "watermelon" },
+    { vi: "QUẢ DỨA", en: "pineapple" },
+    { vi: "QUẢ DỪA", en: "coconut" },
+    { vi: "QUẢ ĐÀO", en: "peach" },
+    { vi: "QUẢ LÊ", en: "pear" },
+    { vi: "MÀU ĐỎ", en: "red" },
+    { vi: "MÀU HỒNG", en: "pink" },
+    { vi: "MÀU ĐEN", en: "black" },
+    { vi: "MÀU TRẮNG", en: "white" },
+    { vi: "MÀU TÍM", en: "purple" },
+    { vi: "MÀU NÂU", en: "brown" },
+    { vi: "CÁI MŨI", en: "nose" },
+    { vi: "CÁI MIỆNG", en: "mouth" },
+    { vi: "CÁI TAI", en: "ear" },
+    { vi: "BÀN TAY", en: "hand" },
+    { vi: "CÁI CHÂN", en: "leg" },
+    { vi: "MÁI TÓC", en: "hair" },
+    { vi: "CÁI ĐẦU", en: "head" },
+    { vi: "CÁNH TAY", en: "arm" },
+    { vi: "HÀM RĂNG", en: "teeth" },
+    { vi: "MẸ", en: "mother" },
+    { vi: "BÀ", en: "grandmother" },
+    { vi: "ÔNG", en: "grandfather" },
+    { vi: "CHỊ / EM GÁI", en: "sister" },
+    { vi: "ANH / EM TRAI", en: "brother" },
+    { vi: "QUYỂN SÁCH", en: "book" },
+    { vi: "CÁI CẶP", en: "bag" },
+    { vi: "BÚT CHÌ", en: "pencil" },
+    { vi: "CỤC TẨY", en: "eraser" },
+    { vi: "CÁI BÀN", en: "table" },
+    { vi: "CÁI GHẾ", en: "chair" },
+    { vi: "ĐỒNG HỒ", en: "clock" },
+    { vi: "CÁNH CỬA", en: "door" },
+    { vi: "CỬA SỔ", en: "window" },
+    { vi: "SỮA", en: "milk" },
+    { vi: "QUẢ TRỨNG", en: "egg" },
+    { vi: "CƠM", en: "rice" },
+    { vi: "BÁNH NGỌT", en: "cake" },
+    { vi: "CÁI KẸO", en: "candy" },
+    { vi: "NƯỚC", en: "water" },
+    { vi: "KEM", en: "ice cream" },
+    { vi: "BÁNH PIZZA", en: "pizza" },
+    { vi: "MẶT TRĂNG", en: "moon" },
+    { vi: "NGÔI SAO", en: "star" },
+    { vi: "CÂY", en: "tree" },
+    { vi: "BÔNG HOA", en: "flower" },
+    { vi: "TRỜI MƯA", en: "rain" },
+    { vi: "ĐÁM MÂY", en: "cloud" },
+    { vi: "NGÔI NHÀ", en: "house" },
+    { vi: "Ô TÔ", en: "car" },
+    { vi: "CON THUYỀN", en: "boat" },
+    { vi: "TÀU HỎA", en: "train" },
+    { vi: "XE ĐẠP", en: "bike" },
+    { vi: "QUẢ BÓNG", en: "ball" },
+    { vi: "BÚP BÊ", en: "doll" },
+    { vi: "CON DIỀU", en: "kite" },
+    { vi: "CÁI MŨ", en: "hat" },
+    { vi: "ĐÔI GIÀY", en: "shoes" },
+    { vi: "CÁI ÁO", en: "shirt" },
+    { vi: "CÁI Ô", en: "umbrella" }
 ];
 
 const INK = '#1d1b2e';
@@ -389,14 +495,18 @@ const PLAYER_COLORS = ['#ff6f61', '#5aa2ff', '#4cd98a', '#ffb347', '#b48cff', '#
 const CORRECT_COLOR = '#5be37d';
 const WRONG_COLOR = '#ff6f61';
 
-const GAME_MS = 45000;
+const TIMES = [30, 45, 60];       // các chế độ thời gian (giây)
+const DEFAULT_SECS = 45;
+const BASE_MS = 45000;           // mốc để quy đổi nhịp thêm bóng theo thời gian chơi
+const TIME_KEY = 'wordBounceSecs_v1';
 const COUNTDOWN_MS = 2800;
-const STORAGE_KEY = 'wordBounceScores_v3';
+const STORAGE_KEY = 'wordBounceScores_v4';      // bảng điểm theo mức độ + thời gian
+const OLD_STORAGE_KEY = 'wordBounceScores_v3';  // bảng cũ (chỉ 45 giây), tự chuyển sang bảng 45 giây
 const NAME_KEY = 'wordBouncePlayer_v1';
 const LEVEL_KEY = 'wordBounceLevel_v1';
 const LEVELS = {
-    easy:   { label: 'Dễ',         bubbles: 5, speedMul: 0.8, slowShare: 0.5, midShare: 0.5, bobMul: 0.45, wander: false },
-    medium: { label: 'Trung bình', bubbles: 7, speedMul: 1,   slowShare: 0.3, midShare: 0.4, bobMul: 1,    wander: true }
+    easy:   { label: 'Dễ',         bubbles: 7,  maxBubbles: 10, rampMs: 9000, penalty: 1, speedMul: 0.8, slowShare: 0.5, midShare: 0.5, bobMul: 0.45, wander: false },
+    medium: { label: 'Trung bình', bubbles: 10, maxBubbles: 14, rampMs: 7000, penalty: 1, speedMul: 1,   slowShare: 0.3, midShare: 0.4, bobMul: 1,    wander: true }
 };
 const CANVAS_FONT = '700 20px Lexend, "Arial Rounded MT Bold", "Trebuchet MS", "Segoe UI", system-ui, sans-serif';
 
@@ -406,7 +516,9 @@ const ICON = {
     pause: SVG('<rect x="6" y="5" width="4.2" height="14" rx="1.5"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.5"/>', 'fill="currentColor"'),
     play: SVG('<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5z"/>', 'fill="currentColor"'),
     music: SVG('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/>', 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"'),
-    musicOff: SVG('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/><path d="M3 3l18 18" stroke-width="3"/>', 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"')
+    musicOff: SVG('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/><path d="M3 3l18 18" stroke-width="3"/>', 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"'),
+    sfx: SVG('<path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500H4z" fill="currentColor"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/>', 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'),
+    sfxOff: SVG('<path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500H4z" fill="currentColor"/><path d="M3 3l18 18" stroke-width="3"/>', 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"')
 };
 
 function shuffle(arr) {
@@ -486,10 +598,45 @@ class SoundFX {
         if (this.bgmMuted) this.stopBgm();
         return !this.bgmMuted;
     }
-    playCorrect() {
+    toggleSfx() {
+        this.muted = !this.muted;
+        return !this.muted;
+    }
+    /* Đúng: hai nốt gam ngũ cung, combo càng cao nốt càng cao */
+    playCorrect(combo = 1) {
         if (this.muted || !this.init()) return;
         const now = this.ctx.currentTime;
-        [659.25, 880].forEach((f, i) => this.tone('triangle', f, now + i * 0.1, 0.25, 0.25));
+        const P = SoundFX.PENTA;
+        const i = Math.min(P.length - 2, Math.max(0, combo - 1));
+        [P[i], P[i + 1]].forEach((f, k) => this.tone('triangle', f, now + k * 0.09, 0.24, 0.25));
+    }
+    /* Mốc combo (3, 5, 8, 12): lấp lánh đi lên */
+    playCombo() {
+        if (this.muted || !this.init()) return;
+        const now = this.ctx.currentTime + 0.16;
+        [1046.5, 1318.51, 1567.98, 2093].forEach((f, k) => this.tone('sine', f, now + k * 0.065, 0.2, 0.12));
+    }
+    /* Bóng mới nở ra */
+    playSpawn() {
+        if (this.muted || !this.init()) return;
+        this.tone('sine', 330, this.ctx.currentTime, 0.14, 0.1, 620);
+    }
+    /* 5 giây cuối: tích tắc, nốt cuối cao hơn */
+    playTick(secs) {
+        if (this.muted || !this.init()) return;
+        this.tone('square', secs <= 1 ? 988 : 740, this.ctx.currentTime, 0.07, 0.07);
+    }
+    /* Bấm nút trong menu */
+    playClick() {
+        if (this.muted || !this.init()) return;
+        this.tone('sine', 520, this.ctx.currentTime, 0.06, 0.12, 700);
+    }
+    /* Phá kỷ lục */
+    playRecord() {
+        if (this.muted || !this.init()) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.51].forEach((f, k) =>
+            this.tone('triangle', f, now + k * 0.11, k === 6 ? 0.5 : 0.18, 0.22));
     }
     /* "tè tè": hai tiếng bíp ngắn */
     playWrong() {
@@ -511,6 +658,7 @@ class SoundFX {
         [440, 370, 330, 293.66].forEach((f, i) => this.tone('sine', f, now + i * 0.15, 0.3, 0.25));
     }
 }
+SoundFX.PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51]; // do-re-mi-sol-la
 const audio = new SoundFX();
 
 /* Đọc từ tiếng Anh bằng giọng nữ (Web Speech API của trình duyệt) */
@@ -730,13 +878,17 @@ class Game {
         this.level = this.loadLevel();
         this.activeLevel = this.level;
         this.lbLevel = this.level;
+        this.secs = this.loadSecs();
+        this.activeSecs = this.secs;
+        this.lbSecs = this.secs;
+        this.lastTickSec = -1;
 
         this.score = 0;
         this.combo = 0;
         this.maxCombo = 0;
         this.correctClicks = 0;
         this.wrongClicks = 0;
-        this.timeMs = GAME_MS;
+        this.timeMs = this.activeSecs * 1000;
         this.countdownMs = 0;
         this.lastShownSecond = -1;
 
@@ -773,6 +925,7 @@ class Game {
 
         $('btnMenu').innerHTML = ICON.menu;
         $('bgmIcon').innerHTML = ICON.music;
+        $('sfxIcon').innerHTML = ICON.sfx;
 
         this.resizeCanvas();
         window.addEventListener('resize', () => this.resizeCanvas());
@@ -780,6 +933,7 @@ class Game {
 
         this.setupEventListeners();
         this.updateLevelUI();
+        this.updateTimeUI();
         this.nameInput.value = this.playerName;
         this.updatePlayerUI();
         this.setPauseUI();
@@ -789,19 +943,27 @@ class Game {
 
     /* ---------- lưu điểm ---------- */
     loadScores() {
-        let saved = {};
-        try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) {}
+        let saved = null, old = {};
+        try { const raw = localStorage.getItem(STORAGE_KEY); if (raw !== null) saved = JSON.parse(raw) || {}; } catch (e) {}
+        const clean = t => {
+            const o = {};
+            Object.keys(t || {}).forEach(k => {
+                const e = t[k];
+                if (e && typeof e.name === 'string' && Number.isFinite(e.score)) o[k] = { name: e.name.slice(0, 20), score: e.score };
+            });
+            return o;
+        };
+        const migrate = saved === null;   // lần đầu dùng bản mới: chuyển bảng cũ (45 giây) sang
+        if (migrate) { try { old = JSON.parse(localStorage.getItem(OLD_STORAGE_KEY) || '{}') || {}; } catch (e) {} }
         const out = {};
         Object.keys(LEVELS).forEach(lv => {
             out[lv] = {};
-            const table = saved[lv] || {};
-            Object.keys(table).forEach(k => {
-                const e = table[k];
-                if (e && typeof e.name === 'string' && Number.isFinite(e.score)) {
-                    out[lv][k] = { name: e.name.slice(0, 20), score: e.score };
-                }
+            TIMES.forEach(sec => {
+                out[lv][sec] = clean(saved && saved[lv] && saved[lv][sec]);
             });
+            if (migrate) out[lv][DEFAULT_SECS] = clean(old[lv]);
         });
+        if (migrate) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(out)); } catch (e) {} }
         return out;
     }
     loadName() {
@@ -825,6 +987,23 @@ class Game {
         this.level = lv;
         try { localStorage.setItem(LEVEL_KEY, lv); } catch (e) {}
         this.updateLevelUI();
+    }
+    loadSecs() {
+        try { const v = +localStorage.getItem(TIME_KEY); if (TIMES.includes(v)) return v; } catch (e) {}
+        return DEFAULT_SECS;
+    }
+    setSecs(v) {
+        if (!TIMES.includes(v)) return;
+        this.secs = v;
+        try { localStorage.setItem(TIME_KEY, String(v)); } catch (e) {}
+        this.updateTimeUI();
+    }
+    updateTimeUI() {
+        document.querySelectorAll('#timePicker .level').forEach(b => {
+            const on = +b.dataset.secs === this.secs;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-checked', on);
+        });
     }
     updateLevelUI() {
         document.querySelectorAll('#levelPicker .level').forEach(b => {
@@ -869,11 +1048,15 @@ class Game {
             this.menuModal.classList.add('hidden');
             this.setPaused(false);
         });
-        $('btnMenuLeaderboard').addEventListener('click', () => this.showLeaderboard(this.level));
+        $('btnMenuLeaderboard').addEventListener('click', () => this.showLeaderboard(this.level, this.secs));
+        document.querySelectorAll('#timePicker .level').forEach(b =>
+            b.addEventListener('click', () => this.setSecs(+b.dataset.secs)));
+        document.querySelectorAll('#lbTimeTabs .level').forEach(b =>
+            b.addEventListener('click', () => this.showLeaderboard(this.lbLevel, +b.dataset.lbt)));
         document.querySelectorAll('#levelPicker .level').forEach(b =>
             b.addEventListener('click', () => this.setLevel(b.dataset.level)));
         document.querySelectorAll('#lbTabs .level').forEach(b =>
-            b.addEventListener('click', () => this.showLeaderboard(b.dataset.lb)));
+            b.addEventListener('click', () => this.showLeaderboard(b.dataset.lb, this.lbSecs)));
 
         $('btnPause').addEventListener('click', () => this.togglePause());
         $('btnMenu').addEventListener('click', () => this.openMenu());
@@ -884,6 +1067,14 @@ class Game {
             $('bgmText').textContent = on ? "Nhạc: bật" : "Nhạc: tắt";
             if (on && this.isPlaying && !this.isPaused) audio.startBgm();
         });
+
+        $('btnSfxToggle').addEventListener('click', () => {
+            const on = audio.toggleSfx();
+            $('sfxIcon').innerHTML = on ? ICON.sfx : ICON.sfxOff;
+            $('sfxText').textContent = on ? "Âm thanh: bật" : "Âm thanh: tắt";
+        });
+        // Tiếng "tách" nhẹ khi bấm nút trong menu / bảng xếp hạng
+        document.addEventListener('click', (e) => { if (e.target.closest('.btn, .level')) audio.playClick(); });
 
         $('btnPlayer').addEventListener('click', () => this.openMenu());
 
@@ -896,14 +1087,15 @@ class Game {
             this.gameOverModal.classList.add('hidden');
             this.startGame();
         });
-        $('btnLeaderboard').addEventListener('click', () => this.showLeaderboard(this.activeLevel));
+        $('btnLeaderboard').addEventListener('click', () => this.showLeaderboard(this.activeLevel, this.activeSecs));
         $('btnCloseLeaderboard').addEventListener('click', () => this.leaderboardModal.classList.add('hidden'));
         $('btnClearLeaderboard').addEventListener('click', () => {
             const label = LEVELS[this.lbLevel].label;
-            if (!confirm(`Xoá toàn bộ bảng xếp hạng mức ${label}?`)) return;
-            this.scores[this.lbLevel] = {};
+            const tl = this.lbSecs === 60 ? '1 phút' : this.lbSecs + ' giây';
+            if (!confirm(`Xoá toàn bộ bảng xếp hạng mức ${label}, ${tl}?`)) return;
+            this.scores[this.lbLevel][this.lbSecs] = {};
             this.saveScores();
-            this.showLeaderboard(this.lbLevel);
+            this.showLeaderboard(this.lbLevel, this.lbSecs);
         });
         $('btnHomeMenu').addEventListener('click', () => {
             this.gameOverModal.classList.add('hidden');
@@ -984,9 +1176,11 @@ class Game {
         this.maxCombo = 0;
         this.correctClicks = 0;
         this.wrongClicks = 0;
-        this.timeMs = GAME_MS;
+        this.activeSecs = this.secs;
+        this.timeMs = this.activeSecs * 1000;
         this.countdownMs = COUNTDOWN_MS;
         this.activeLevel = this.level;
+        this.lastTickSec = -1;
         this.lastShownSecond = -1;
         this.isPlaying = true;
         this.isPaused = false;
@@ -1037,32 +1231,78 @@ class Game {
 
     renderTime() {
         const secs = Math.max(0, Math.ceil(this.timeMs / 1000));
-        const pct = Math.max(0, Math.min(100, (this.timeMs / GAME_MS) * 100));
+        const pct = Math.max(0, Math.min(100, (this.timeMs / (this.activeSecs * 1000)) * 100));
         this.timebarFill.style.width = pct + '%';
         this.timebar.setAttribute('aria-valuenow', secs);
         if (secs !== this.lastShownSecond) {
             this.lastShownSecond = secs;
             this.timerEl.textContent = secs + 's';
+            if (this.isPlaying && this.countdownMs <= 0 && secs >= 1 && secs <= 5 && secs !== this.lastTickSec) {
+                this.lastTickSec = secs;
+                audio.playTick(secs);
+            }
             const low = this.isPlaying && secs <= 10;
             this.timebar.classList.toggle('low', low);
             this.timerChip.classList.toggle('low', low);
         }
     }
 
+    /* Số bóng tối đa hợp lý theo diện tích sân (điện thoại nhỏ thì ít hơn) */
+    capacity() {
+        return Math.max(5, Math.floor(this.w * this.h / 24000));
+    }
+
     spawnBubbles() {
         this.bubbles = [];
         const colors = shuffle(PALETTES);
         const cfg = LEVELS[this.activeLevel];
-        shuffle(WORD_DATASET).slice(0, cfg.bubbles).forEach((wordObj, i) => {
+        const n = Math.min(cfg.bubbles, this.capacity());
+        shuffle(WORD_DATASET).slice(0, n).forEach((wordObj, i) => {
             const b = new Bubble(wordObj.en, colors[i % colors.length], cfg);
             this.placeRandomly(b);
             this.bubbles.push(b);
         });
     }
 
-    placeRandomly(b) {
-        b.x = b.width / 2 + Math.random() * Math.max(0, this.w - b.width);
-        b.y = b.height / 2 + Math.random() * Math.max(0, this.h - b.height);
+    /* Thêm bóng dần theo thời gian: càng về cuối càng nhiều, kịch tính hơn */
+    growBubbles() {
+        const cfg = LEVELS[this.activeLevel];
+        const cap = this.capacity();
+        const base = Math.min(cfg.bubbles, cap);
+        const limit = Math.min(cfg.maxBubbles, Math.max(base, cap));
+        const dur = this.activeSecs * 1000;
+        const elapsed = dur - this.timeMs;
+        const rampMs = cfg.rampMs * dur / BASE_MS;   // 30s thêm bóng nhanh hơn, 60s chậm hơn, cùng tới mức tối đa
+        const target = Math.min(limit, base + Math.floor(elapsed / rampMs));
+        if (this.bubbles.length >= target) return;
+        const used = new Set(this.bubbles.map(b => b.text));
+        const pool = WORD_DATASET.filter(w => !used.has(w.en));
+        if (!pool.length) return;
+        const w = pool[Math.floor(Math.random() * pool.length)];
+        const nb = new Bubble(w.en, PALETTES[Math.floor(Math.random() * PALETTES.length)], cfg);
+        nb.scale = 0.2;                      // nở ra từ nhỏ
+        audio.playSpawn();
+        this.placeRandomly(nb);
+        this.bubbles.push(nb);
+    }
+
+    /* Chọn chỗ thoáng nhất trong vài lần thử để bóng mới không đè lên bóng cũ */
+    placeRandomly(b, skip) {
+        let best = null, bestGap = -Infinity;
+        for (let k = 0; k < 14; k++) {
+            const x = b.width / 2 + Math.random() * Math.max(0, this.w - b.width);
+            const y = b.height / 2 + Math.random() * Math.max(0, this.h - b.height);
+            let gap = Infinity;
+            for (const o of this.bubbles) {
+                if (o === skip || o === b || o.pop > 0) continue;
+                const gx = Math.abs(o.x - x) - (o.width + b.width) / 2;
+                const gy = Math.abs(o.y - y) - (o.height + b.height) / 2;
+                gap = Math.min(gap, Math.max(gx, gy));
+            }
+            if (gap > bestGap) { bestGap = gap; best = { x, y }; }
+            if (gap > 6) break;
+        }
+        b.x = best.x; b.y = best.y;
     }
 
     nextQuestion() {
@@ -1077,10 +1317,10 @@ class Game {
         this.setPromptText(this.currentWord.vi);
     }
 
-    bump(chip) {
-        chip.classList.remove('bump');
+    bump(chip, cls = 'bump') {
+        chip.classList.remove('bump', 'hurt');
         void chip.offsetWidth;
-        chip.classList.add('bump');
+        chip.classList.add(cls);
     }
 
     shakeStage() {
@@ -1114,7 +1354,7 @@ class Game {
             audio.playPop();
 
             if (bubble.text === this.currentWord.en) {
-                audio.playCorrect();
+                audio.playCorrect(this.combo + 1);
                 speaker.say(bubble.text);
                 bubble.triggerHit(true);
                 bubble.pop = 10;   // khoá bong bóng, không thể ăn điểm lần 2
@@ -1123,6 +1363,7 @@ class Game {
                 this.combo += 1;
                 this.correctClicks += 1;
                 if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                if ([3, 5, 8, 12].includes(this.combo)) audio.playCombo();
                 this.scoreEl.textContent = this.score;
                 this.comboEl.textContent = this.combo;
                 this.comboChip.classList.toggle('hot', this.combo >= 3);
@@ -1141,6 +1382,14 @@ class Game {
                 this.wrongClicks += 1;
                 this.comboEl.textContent = "0";
                 this.comboChip.classList.remove('hot');
+
+                // Bấm nhầm: trừ điểm (không xuống dưới 0)
+                const lost = Math.min(LEVELS[this.activeLevel].penalty, this.score);
+                this.score -= lost;
+                this.scoreEl.textContent = this.score;
+                this.bump(this.scoreChip, 'hurt');
+                this.bump(this.comboChip, 'hurt');
+                this.floaters.push({ x: bubble.x, y: bubble.y - 30, life: 46, text: lost ? '-' + lost : 'Sai!', color: WRONG_COLOR });
                 this.shakeStage();
             }
             break;
@@ -1153,7 +1402,7 @@ class Game {
         const next = pool.length ? pool[Math.floor(Math.random() * pool.length)]
                                  : WORD_DATASET[Math.floor(Math.random() * WORD_DATASET.length)];
         const nb = new Bubble(next.en, PALETTES[Math.floor(Math.random() * PALETTES.length)], LEVELS[this.activeLevel]);
-        this.placeRandomly(nb);
+        this.placeRandomly(nb, this.bubbles[index]);
         this.bubbles[index] = nb;
     }
 
@@ -1170,13 +1419,13 @@ class Game {
         this.timerChip.classList.remove('low');
         audio.stopBgm();
         speaker.cancel();
-        audio.playGameOver();
 
         const name = this.playerName;
         const key = this.nameKey(name);
-        const table = this.scores[this.activeLevel];
+        const table = this.scores[this.activeLevel][this.activeSecs];
         const prevBest = table[key] ? table[key].score : 0;
         const isRecord = this.score > prevBest && this.score > 0;
+        if (isRecord) audio.playRecord(); else audio.playGameOver();
         if (isRecord) {
             table[key] = { name, score: this.score };
             this.saveScores();
@@ -1187,7 +1436,7 @@ class Game {
         const accuracy = totalClicks > 0 ? Math.round((this.correctClicks / totalClicks) * 100) : 0;
 
         document.getElementById('resPlayerName').textContent = name;
-        document.getElementById('resLevel').textContent = 'Mức: ' + LEVELS[this.activeLevel].label;
+        document.getElementById('resLevel').textContent = 'Mức: ' + LEVELS[this.activeLevel].label + ' · ' + (this.activeSecs === 60 ? '1 phút' : this.activeSecs + ' giây');
         document.getElementById('resTotalScore').textContent = this.score;
         document.getElementById('resCorrect').textContent = this.correctClicks;
         document.getElementById('resWrong').textContent = this.wrongClicks;
@@ -1199,16 +1448,23 @@ class Game {
         this.gameOverModal.classList.remove('hidden');
     }
 
-    showLeaderboard(level) {
+    showLeaderboard(level, secs) {
         this.lbLevel = LEVELS[level] ? level : this.level;
+        this.lbSecs = TIMES.includes(secs) ? secs : this.secs;
         document.querySelectorAll('#lbTabs .level').forEach(b => {
             const on = b.dataset.lb === this.lbLevel;
             b.classList.toggle('on', on);
             b.setAttribute('aria-pressed', on);
         });
+        document.querySelectorAll('#lbTimeTabs .level').forEach(b => {
+            const on = +b.dataset.lbt === this.lbSecs;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', on);
+        });
 
-        const entries = Object.keys(this.scores[this.lbLevel])
-            .map(key => ({ key, name: this.scores[this.lbLevel][key].name, score: this.scores[this.lbLevel][key].score }))
+        const board = this.scores[this.lbLevel][this.lbSecs];
+        const entries = Object.keys(board)
+            .map(key => ({ key, name: board[key].name, score: board[key].score }))
             .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'vi'))
             .slice(0, 10);
 
@@ -1305,6 +1561,7 @@ class Game {
             } else {
                 this.timeMs -= dt;
                 this.renderTime();
+                this.growBubbles();
                 if (this.timeMs <= 0) this.endGame();
             }
         }
@@ -1366,7 +1623,7 @@ class Game {
             ctx.lineWidth = 7;
             ctx.strokeStyle = INK;
             ctx.strokeText(f.text, f.x, f.y);
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = f.color || '#ffffff';
             ctx.fillText(f.text, f.x, f.y);
             ctx.restore();
         }
